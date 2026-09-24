@@ -48,8 +48,8 @@
         .progress-bar { transition: width 1.2rem cubic-bezier(0.4, 0, 0.2, 1); }
         
         .table tbody tr { transition: background-color 0.2s ease; }
-        .del-btn, .del-ot-btn { transition: transform 0.2s ease, color 0.2s ease; }
-        .del-btn:hover, .del-ot-btn:hover { transform: scale(1.2); }
+        .del-btn, .del-ot-btn, .del-dc-btn { transition: transform 0.2s ease, color 0.2s ease; }
+        .del-btn:hover, .del-ot-btn:hover, .del-dc-btn:hover { transform: scale(1.2); }
 
         .chart-container { position: relative; height: 250px; width: 100%; }
 
@@ -107,6 +107,11 @@
                 <li class="nav-item">
                     <a class="nav-link nav-btn" data-target="view-overtime">
                         <i class="bi bi-clock-history me-2"></i> <span>Overtime</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link nav-btn" data-target="view-dailycost">
+                        <i class="bi bi-receipt me-2"></i> <span>Daily Cost</span>
                     </a>
                 </li>
                 <li class="nav-item">
@@ -173,7 +178,7 @@
                                     </div>
                                     <div class="text-end">
                                         <div class="small text-white-50 mb-1">Terpakai: <span id="food-spent" class="fw-bold text-white">Rp 0</span></div>
-                                        <div class="small text-white-50">Sisa Anggaran: <span id="food-remain" class="fw-bold text-white">Rp 600.000</span></div>
+                                        <div class="small text-white-50">Sisa Anggaran: <span id="food-remain" class="fw-bold text-white">Rp 1.000.000</span></div>
                                     </div>
                                 </div>
                                 <div class="progress" style="height: 10px; background-color: rgba(255,255,255,0.2);">
@@ -440,6 +445,105 @@
                     </div>
                 </div>
             </div>
+            
+            <!-- VIEW: DAILY COST -->
+            <div id="view-dailycost" class="tab-pane-custom">
+                <!-- DUA KARTU ATAS (BUDGET MAKAN 1 JT & TOTAL DAILY COST) -->
+                <div class="row mb-4">
+                    <div class="col-md-7 mb-3 mb-md-0 animate-widget">
+                        <div class="card h-100 border-0 text-white shadow-sm" style="background: linear-gradient(135deg, #fd7e14, #ffc107);">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-end mb-2">
+                                    <div>
+                                        <h6 class="text-uppercase text-white-50 mb-1 fw-bold"><i class="bi bi-egg-fried me-1"></i> Budget Makan Periode (16 - 15)</h6>
+                                        <h3 class="mb-0 fw-bold" id="dc-makan-spent">Rp 0 <span class="fs-6 fw-normal text-white-50">/ Rp 1.000.000</span></h3>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="small text-white-50 mb-1">Target Harian: <span class="fw-bold text-white">Rp 30.000</span></div>
+                                        <div class="small text-white-50">Sisa Budget: <span id="dc-makan-remain" class="fw-bold text-white">Rp 1.000.000</span></div>
+                                    </div>
+                                </div>
+                                <div class="progress" style="height: 10px; background-color: rgba(255,255,255,0.3);">
+                                    <div id="dc-makan-progress-bar" class="progress-bar bg-dark" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <div class="mt-2 small text-white-50 fw-bold" id="dc-makan-cycle-info">Siklus: 16 - 15 Bulan Depan</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-5 animate-widget">
+                        <div class="card h-100 border-start border-danger border-4 shadow-sm">
+                            <div class="card-body d-flex align-items-center">
+                                <div class="icon-box bg-danger text-white bg-opacity-75 me-3"><i class="bi bi-receipt"></i></div>
+                                <div>
+                                    <div class="text-xs fw-bold text-danger text-uppercase mb-1">Total Pengeluaran Harian</div>
+                                    <div class="h3 mb-0 fw-bold text-gray-800" id="dc-total-cost">Rp 0</div>
+                                    <div class="small text-muted mt-1">Termasuk Makan & Pengeluaran Lainnya</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-4 animate-widget">
+                        <div class="card mb-4">
+                            <div class="card-header bg-dark text-white"><i class="bi bi-plus-circle me-1"></i> Input Pengeluaran</div>
+                            <div class="card-body">
+                                <form id="dc-form">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Tanggal</label>
+                                        <input type="date" id="dc-date" class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Kategori</label>
+                                        <select id="dc-category" class="form-select form-select-sm">
+                                            <option value="Makan">Makan (Budget Rp 30.000/hari)</option>
+                                            <option value="Lainnya">Lain-lain (Pengeluaran Tak Terduga)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Biaya (Rp)</label>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text">Rp</span>
+                                            <input type="number" id="dc-amount" class="form-control" min="1" placeholder="Contoh: 20000" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Keterangan</label>
+                                        <input type="text" id="dc-desc" class="form-control form-control-sm" placeholder="Contoh: Makan siang..." required>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger w-100 fw-bold"><i class="bi bi-save me-1"></i> Simpan Pengeluaran</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8 animate-widget">
+                        <div class="card mb-4 h-100">
+                            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div class="mb-0 fw-bold"><i class="bi bi-list-task me-1 text-danger"></i> Riwayat Pengeluaran Harian</div>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive" style="max-height: 350px;">
+                                    <table class="table table-hover align-middle mb-0 text-nowrap">
+                                        <thead class="table-light sticky-top">
+                                            <tr>
+                                                <th class="ps-3">Tanggal</th>
+                                                <th>Detail & Kategori</th>
+                                                <th>Biaya</th>
+                                                <th class="text-center">Indikator Makan (30rb)</th>
+                                                <th class="text-center">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="table-dailycost"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <!-- VIEW: PENGATURAN -->
             <div id="view-pengaturan" class="tab-pane-custom">
@@ -482,13 +586,20 @@
         // 1. INISIALISASI VARIABEL GLOBAL & DASAR
         // ==========================================
         const DATA_KEY = 'keuangan_final_db';
+        const OT_KEY = 'overtime_db';
+        const DC_KEY = 'dailycost_db'; 
         const TARGET_TABUNGAN = 24000000; 
-        const BUDGET_MAKAN = 600000; 
+        
+        // KONSTANTA BUDGET MAKAN HARIAN & BULANAN
+        const DAILY_FOOD_BUDGET = 30000; 
+        const PERIOD_FOOD_BUDGET = 1000000; 
         
         // URL API CLOUD GOOGLE SHEETS
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxOyu88A16As2tiWvvS56ew3Q5wihYEXKLIzPcSlGv-RY0OiE7a1ywSV0IcyUmrZBqa/exec';
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2wUH46WpUmRKOflJjhEJRD5hjQPK3gY8lmgkoPxvhw2QCmGxNSzqCAPLW1cTrYYDr/exec';
         
         let transactions = [];
+        let otData = [];
+        let dcData = []; 
         let chartInstance = null;
         let activeDateFilter = null; 
         let activeTabFilter = 'all'; 
@@ -496,6 +607,20 @@
 
         const today = new Date();
         const formatRp = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+
+        // Helper untuk mendapatkan rentang tanggal siklus makan (16 s/d 15)
+        function getMakanCycleRange() {
+            const now = new Date();
+            let start, end;
+            if (now.getDate() >= 16) {
+                start = new Date(now.getFullYear(), now.getMonth(), 16, 0, 0, 0);
+                end = new Date(now.getFullYear(), now.getMonth() + 1, 15, 23, 59, 59);
+            } else {
+                start = new Date(now.getFullYear(), now.getMonth() - 1, 16, 0, 0, 0);
+                end = new Date(now.getFullYear(), now.getMonth(), 15, 23, 59, 59);
+            }
+            return { start, end };
+        }
 
         // ==========================================
         // 2. KONFIGURASI UI (TEMA & NAVIGASI)
@@ -547,7 +672,7 @@
 
         const catList = {
             income: ['Gaji Pokok', 'Uang Lembur', 'Bonus', 'Lainnya'],
-            expense: ['Biaya Makan (Harian)', 'Tarik Tunai (Pisah Dana)', 'Operasional Pabrik', 'Bensin / Transport', 'Hiburan (Game/dll)', 'Tagihan', 'Lainnya']
+            expense: ['Operasional Pabrik', 'Bensin / Transport', 'Hiburan (Game/dll)', 'Tagihan', 'Tarik Tunai (Pisah Dana)', 'Lainnya']
         };
 
         const dateEl = document.getElementById('tx-date');
@@ -570,7 +695,7 @@
 
         function updateChart() {
             const ctx = document.getElementById('expenseChart').getContext('2d');
-            const expenses = transactions.filter(t => t.type === 'expense' && t.category !== 'Biaya Makan (Harian)');
+            const expenses = transactions.filter(t => t.type === 'expense');
             const catData = {};
             expenses.forEach(t => { catData[t.category] = (catData[t.category] || 0) + t.amount; });
             const labels = Object.keys(catData);
@@ -613,7 +738,7 @@
                 sorted.forEach(t => {
                     if (new Date(t.date) <= deadline) {
                         if (t.type === 'income') inc += t.amount;
-                        else if (t.type === 'expense' && t.category !== 'Biaya Makan (Harian)') exp += t.amount;
+                        else if (t.type === 'expense') exp += t.amount;
                     }
                 });
                 const currentBal = inc - exp; let evaluasi = '-';
@@ -657,7 +782,7 @@
             });
             if (reversed.length === 0) tableRecent.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Tidak ada data untuk filter ini.</td></tr>';
 
-            transactions.forEach(t => { if (t.type === 'income') totalInc += t.amount; else if (t.type === 'expense' && t.category !== 'Biaya Makan (Harian)') totalExp += t.amount; });
+            transactions.forEach(t => { if (t.type === 'income') totalInc += t.amount; else if (t.type === 'expense') totalExp += t.amount; });
             const totalBalance = totalInc - totalExp;
             document.getElementById('total-balance').innerText = formatRp(totalBalance);
             document.getElementById('total-income').innerText = formatRp(totalInc);
@@ -667,19 +792,30 @@
             document.getElementById('goal-current').innerText = formatRp(Math.max(totalBalance, 0));
             document.getElementById('goal-percent').innerText = `${goalPercentage.toFixed(1)}%`;
 
-            const nowTime = new Date(); const todayStart = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate());
-            let cycleStart, cycleEnd;
-            if (nowTime.getDate() >= 16) { cycleStart = new Date(nowTime.getFullYear(), nowTime.getMonth(), 16); cycleEnd = new Date(nowTime.getFullYear(), nowTime.getMonth() + 1, 15); } 
-            else { cycleStart = new Date(nowTime.getFullYear(), nowTime.getMonth() - 1, 16); cycleEnd = new Date(nowTime.getFullYear(), nowTime.getMonth(), 15); }
-            cycleStart.setHours(0, 0, 0, 0); const cycleEndLimit = new Date(cycleEnd.getFullYear(), cycleEnd.getMonth(), cycleEnd.getDate(), 23, 59, 59);
-
-            const msPerDay = 1000 * 60 * 60 * 24; const remainingDays = Math.floor((cycleEndLimit.getTime() - todayStart.getTime()) / msPerDay);
+            // ==============================================================
+            // LOGIKA BARU KARTU MAKAN DASHBOARD (SINKRON DENGAN DAILY COST)
+            // ==============================================================
+            const nowTime = new Date(); 
+            const todayStart = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate());
+            const cycle = getMakanCycleRange();
+            
+            const msPerDay = 1000 * 60 * 60 * 24; 
+            const remainingDays = Math.floor((cycle.end.getTime() - todayStart.getTime()) / msPerDay);
+            
             let spentMakan = 0;
-            transactions.forEach(t => { const tDate = new Date(t.date); if (t.type === 'expense' && t.category === 'Biaya Makan (Harian)' && tDate.getTime() >= cycleStart.getTime() && tDate.getTime() <= cycleEndLimit.getTime()) spentMakan += t.amount; });
+            
+            // Loop data langsung dari dcData (Halaman Daily Cost)
+            dcData.forEach(dc => { 
+                const d = new Date(dc.date); 
+                if (dc.category === 'Makan' && d.getTime() >= cycle.start.getTime() && d.getTime() <= cycle.end.getTime()) {
+                    spentMakan += dc.amount; 
+                }
+            });
 
-            const remainMakan = BUDGET_MAKAN - spentMakan; const divDays = remainingDays > 0 ? remainingDays : 1;
+            const remainMakan = PERIOD_FOOD_BUDGET - spentMakan; 
+            const divDays = remainingDays > 0 ? remainingDays : 1;
             const dailyLimit = remainMakan > 0 ? Math.floor(remainMakan / divDays) : 0;
-            const makanPercent = Math.min((spentMakan / BUDGET_MAKAN) * 100, 100);
+            const makanPercent = Math.min((spentMakan / PERIOD_FOOD_BUDGET) * 100, 100);
             
             document.getElementById('food-daily-limit').innerHTML = `${formatRp(dailyLimit)} <span class="fs-6 fw-normal text-white-50">/ hari</span>`;
             document.getElementById('food-spent').innerText = formatRp(spentMakan);
@@ -716,12 +852,6 @@
         // ==========================================
         // 4. LOGIKA DATA OVERTIME (LEMBUR)
         // ==========================================
-        const OT_KEY = 'overtime_db';
-        let otData = [];
-
-        // --> TABEL UPAH LEMBUR
-        // Jika Anda butuh nominal untuk 1 Jam, 4 jam, atau 5 Jam, Anda bisa menambahkannya 
-        // di bawah ini. Pastikan formatnya:  AngkaJam: NominalRupiah,
         const TABEL_UPAH_LEMBUR = {
             2: 115922,
             3: 182164,
@@ -753,7 +883,6 @@
             let totalUpahBulanan = 0; 
             const filterBulan = document.getElementById('ot-filter-month').value; 
 
-            // Filter dengan konversi objek Date (Solusi Zona Waktu)
             const filteredOT = otData.filter(ot => {
                 if (!ot.date) return false;
                 const d = new Date(ot.date);
@@ -808,7 +937,90 @@
         }
 
         // ==========================================
-        // 5. FUNGSI SINKRONISASI CLOUD GOOGLE SHEETS
+        // 5. LOGIKA DATA DAILY COST (TERMASUK KARTU SIKLUS 16-15 & INDIKATOR + / - MAKAN)
+        // ==========================================
+        const savedDC = localStorage.getItem(DC_KEY);
+        if (savedDC) { dcData = JSON.parse(savedDC); }
+
+        document.getElementById('dc-date').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+        function renderDailyCost() {
+            const tableDc = document.getElementById('table-dailycost');
+            tableDc.innerHTML = '';
+            
+            let totalCost = 0; 
+            let totalMakanCycle = 0;
+
+            const cycle = getMakanCycleRange();
+            const startStr = `${cycle.start.getDate()} ${cycle.start.toLocaleDateString('id-ID', { month: 'short' })}`;
+            const endStr = `${cycle.end.getDate()} ${cycle.end.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })}`;
+            document.getElementById('dc-makan-cycle-info').innerText = `Periode Siklus: ${startStr} - ${endStr}`;
+
+            const sortedDC = [...dcData].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedDC.forEach(dc => {
+                dc.category = dc.category || 'Makan'; // Migrasi default untuk data lama
+                totalCost += dc.amount;
+
+                const d = new Date(dc.date); 
+                const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
+                
+                // Hitung total makan pada siklus tanggal 16 s/d 15
+                if (dc.category === 'Makan' && d >= cycle.start && d <= cycle.end) {
+                    totalMakanCycle += dc.amount;
+                }
+
+                // Kalkulasi Indikator Selisih + / - (Hanya berlaku untuk kategori Makan)
+                let statusBadge = '<span class="text-muted small">-</span>';
+                if (dc.category === 'Makan') {
+                    const selisih = DAILY_FOOD_BUDGET - dc.amount;
+                    if (selisih > 0) {
+                        statusBadge = `<span class="badge bg-success bg-opacity-10 text-success border border-success fw-bold">+ ${formatRp(selisih)}</span>`;
+                    } else if (selisih < 0) {
+                        statusBadge = `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger fw-bold">- ${formatRp(Math.abs(selisih))}</span>`;
+                    } else {
+                        statusBadge = `<span class="badge bg-secondary bg-opacity-10 text-secondary border fw-bold">Pas (30rb)</span>`;
+                    }
+                }
+
+                const catBadge = dc.category === 'Makan' 
+                    ? '<span class="badge bg-warning text-dark me-1">Makan</span>' 
+                    : '<span class="badge bg-secondary me-1">Lainnya</span>';
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="ps-3 small text-muted align-middle">${dateStr}</td>
+                    <td class="align-middle">
+                        <div class="fw-bold text-truncate" style="max-width: 150px;">${dc.desc || '-'}</div>
+                        <div class="small">${catBadge}</div>
+                    </td>
+                    <td class="align-middle fw-bold text-danger">${formatRp(dc.amount)}</td>
+                    <td class="align-middle text-center">${statusBadge}</td>
+                    <td class="text-center align-middle">
+                        <button class="btn btn-sm btn-outline-danger del-dc-btn border-0" data-id="${dc.id}" title="Hapus"><i class="bi bi-trash3"></i></button>
+                    </td>
+                `;
+                tableDc.appendChild(tr);
+            });
+
+            if (sortedDC.length === 0) {
+                tableDc.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Belum ada data pengeluaran harian.</td></tr>';
+            }
+
+            // Update Total Pengeluaran Harian
+            document.getElementById('dc-total-cost').innerText = formatRp(totalCost);
+
+            // Update Kartu Budget Makan (1 Juta / 30 Hari - Periode 16 s/d 15)
+            const remainMakanCycle = PERIOD_FOOD_BUDGET - totalMakanCycle;
+            const makanPercent = Math.min((totalMakanCycle / PERIOD_FOOD_BUDGET) * 100, 100);
+
+            document.getElementById('dc-makan-spent').innerHTML = `${formatRp(totalMakanCycle)} <span class="fs-6 fw-normal text-white-50">/ Rp 1.000.000</span>`;
+            document.getElementById('dc-makan-remain').innerText = formatRp(remainMakanCycle);
+            document.getElementById('dc-makan-progress-bar').style.width = `${makanPercent}%`;
+        }
+
+        // ==========================================
+        // 6. FUNGSI SINKRONISASI CLOUD GOOGLE SHEETS
         // ==========================================
         async function loadDataFromCloud() {
             const cloudBadge = document.getElementById('cloud-status');
@@ -816,7 +1028,6 @@
             cloudBadge.className = 'badge bg-warning text-dark ms-2 px-2 py-1 shadow-sm';
             
             try {
-                // Gunakan Cache Buster (?t=...) agar Google tidak mengirim data memori (basi)
                 const cacheBusterUrl = SCRIPT_URL + "?t=" + new Date().getTime();
                 const response = await fetch(cacheBusterUrl, { method: 'GET', redirect: 'follow' });
                 const cloudData = await response.json();
@@ -824,12 +1035,15 @@
                 if(cloudData && cloudData.transactions) {
                     transactions = cloudData.transactions;
                     otData = cloudData.overtime || [];
+                    dcData = cloudData.dailyCost || [];
                     
                     localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
                     localStorage.setItem(OT_KEY, JSON.stringify(otData));
+                    localStorage.setItem(DC_KEY, JSON.stringify(dcData));
                     
                     renderApp();
                     if(typeof renderOvertime === 'function') renderOvertime();
+                    if(typeof renderDailyCost === 'function') renderDailyCost();
                     
                     cloudBadge.innerHTML = '<i class="bi bi-cloud-check"></i> Sinkronisasi Selesai';
                     cloudBadge.className = 'badge bg-success ms-2 px-2 py-1 shadow-sm';
@@ -855,7 +1069,8 @@
             try {
                 const payload = {
                     transactions: transactions,
-                    overtime: otData
+                    overtime: otData,
+                    dailyCost: dcData 
                 };
 
                 await fetch(SCRIPT_URL, {
@@ -879,7 +1094,7 @@
         }
 
         // ==========================================
-        // 6. EVENT LISTENER (TOMBOL & FORM)
+        // 7. EVENT LISTENER (TOMBOL & FORM)
         // ==========================================
         
         // --- TRANSAKSI UTAMA ---
@@ -907,10 +1122,9 @@
             e.preventDefault();
             const inputJam = parseFloat(document.getElementById('ot-hours').value);
             
-            // VALIDASI STRICT: Cegah jam jika tidak ada di tabel acuan
             if(TABEL_UPAH_LEMBUR[inputJam] === undefined) {
                 alert(`Gagal menyimpan! Jam lembur (${inputJam} jam) tidak ditemukan di tabel acuan. Silakan masukkan jam yang sesuai (contoh: 2, 3, 7, 8, 10, 11).`);
-                return; // Berhenti seketika, data tidak disave.
+                return;
             }
 
             const newOT = {
@@ -921,7 +1135,6 @@
             };
             otData.push(newOT);
             
-            // Simpan lokal dan sinkron ke cloud
             localStorage.setItem(OT_KEY, JSON.stringify(otData));
             renderOvertime();
             syncDataToCloud(); 
@@ -989,10 +1202,46 @@
             }
         });
 
+        // --- DAILY COST (PENGELUARAN HARIAN) ---
+        document.getElementById('dc-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newDC = {
+                id: Date.now(),
+                date: document.getElementById('dc-date').value,
+                category: document.getElementById('dc-category').value,
+                amount: parseFloat(document.getElementById('dc-amount').value),
+                desc: document.getElementById('dc-desc').value
+            };
+            dcData.push(newDC);
+            
+            localStorage.setItem(DC_KEY, JSON.stringify(dcData));
+            renderDailyCost();
+            renderApp(); // Update Dashboard secara Realtime
+            syncDataToCloud(); 
+            
+            document.getElementById('dc-amount').value = '';
+            document.getElementById('dc-desc').value = '';
+        });
+
+        document.getElementById('table-dailycost').addEventListener('click', function(e) {
+            if (e.target.closest('.del-dc-btn')) {
+                const btn = e.target.closest('.del-dc-btn');
+                if(confirm('Yakin ingin menghapus data pengeluaran harian ini?')) {
+                    dcData = dcData.filter(x => x.id !== parseInt(btn.getAttribute('data-id')));
+                    
+                    localStorage.setItem(DC_KEY, JSON.stringify(dcData));
+                    renderDailyCost();
+                    renderApp(); // Update Dashboard secara Realtime
+                    syncDataToCloud();
+                }
+            }
+        });
+
         // --- PENGATURAN (BACKUP & RESTORE) ---
         document.getElementById('btn-export').addEventListener('click', function() {
-            if (!transactions.length && !otData.length) return alert('Data kosong.');
-            const payload = { transactions: transactions, overtime: otData };
+            if (!transactions.length && !otData.length && !dcData.length) return alert('Data kosong.');
+            const payload = { transactions: transactions, overtime: otData, dailyCost: dcData };
             const a = document.createElement('a'); 
             a.href = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" })); 
             a.download = `Backup_DompetKu_${new Date().toISOString().split('T')[0]}.json`; 
@@ -1007,7 +1256,6 @@
                 try {
                     const importedData = JSON.parse(event.target.result);
                     
-                    // Mendukung format JSON lama (Array murni) dan format baru (Object {transactions, overtime})
                     if (Array.isArray(importedData)) {
                         const combined = [...transactions, ...importedData];
                         transactions = Array.from(new Set(combined.map(a => a.id))).map(id => combined.find(a => a.id === id));
@@ -1018,9 +1266,14 @@
                         const combOt = [...otData, ...(importedData.overtime || [])];
                         otData = Array.from(new Set(combOt.map(a => a.id))).map(id => combOt.find(a => a.id === id));
                         localStorage.setItem(OT_KEY, JSON.stringify(otData));
+                        
+                        const combDc = [...dcData, ...(importedData.dailyCost || [])];
+                        dcData = Array.from(new Set(combDc.map(a => a.id))).map(id => combDc.find(a => a.id === id));
+                        localStorage.setItem(DC_KEY, JSON.stringify(dcData));
                     }
 
                     saveData(); 
+                    renderDailyCost(); 
                     alert('Data berhasil dipulihkan dan disinkronisasi ke Cloud!');
                 } catch (err) { alert('Gagal membaca file JSON!'); }
                 fileImportEl.value = ''; 
@@ -1031,18 +1284,22 @@
             if(confirm('Seluruh data akan dihapus permanen dari perangkat dan Cloud. Lanjutkan?')) { 
                 transactions = []; 
                 otData = [];
+                dcData = []; 
                 localStorage.removeItem(DATA_KEY); 
                 localStorage.removeItem(OT_KEY);
+                localStorage.removeItem(DC_KEY);
                 saveData();
+                renderDailyCost();
                 alert('Aplikasi telah direset.');
             } 
         });
 
         // ==========================================
-        // 7. INISIALISASI AWAL SAAT WEB DIBUKA
+        // 8. INISIALISASI AWAL SAAT WEB DIBUKA
         // ==========================================
         renderApp(); 
         renderOvertime(); 
+        renderDailyCost(); 
         loadDataFromCloud(); 
         
         if (window.innerWidth > 768) {

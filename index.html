@@ -240,6 +240,37 @@
                     </div>
                 </div>
 
+                <!-- KARTU OVERTIME DI DASHBOARD (SINGLE CARD COMBINED) -->
+                <div class="row mb-4">
+                    <div class="col-12 animate-widget">
+                        <div class="card border-start border-warning border-4 shadow-sm mb-0">
+                            <div class="card-body p-3">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="icon-box bg-warning text-dark bg-opacity-75 me-3">
+                                            <i class="bi bi-stopwatch-fill"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-xs fw-bold text-warning text-uppercase">Overtime Saya</div>
+                                            <div class="small text-muted fw-bold" id="dash-ot-period">Bulan Ini</div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-4 text-end">
+                                        <div>
+                                            <div class="text-xs text-muted text-uppercase fw-bold">Total Jam</div>
+                                            <div class="h4 mb-0 fw-bold text-gray-800" id="dash-ot-hours">0 Jam</div>
+                                        </div>
+                                        <div class="border-start ps-4">
+                                            <div class="text-xs text-muted text-uppercase fw-bold">Estimasi Upah</div>
+                                            <div class="h4 mb-0 fw-bold text-success" id="dash-ot-wage">Rp 0</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="row">
                     <div class="col-lg-5 animate-widget">
                         <div class="card mb-4">
@@ -448,7 +479,6 @@
             
             <!-- VIEW: DAILY COST -->
             <div id="view-dailycost" class="tab-pane-custom">
-                <!-- DUA KARTU ATAS (BUDGET MAKAN 1 JT & TOTAL DAILY COST) -->
                 <div class="row mb-4">
                     <div class="col-md-7 mb-3 mb-md-0 animate-widget">
                         <div class="card h-100 border-0 text-white shadow-sm" style="background: linear-gradient(135deg, #fd7e14, #ffc107);">
@@ -590,11 +620,9 @@
         const DC_KEY = 'dailycost_db'; 
         const TARGET_TABUNGAN = 24000000; 
         
-        // KONSTANTA BUDGET MAKAN HARIAN & BULANAN
         const DAILY_FOOD_BUDGET = 30000; 
         const PERIOD_FOOD_BUDGET = 1000000; 
         
-        // URL API CLOUD GOOGLE SHEETS
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2wUH46WpUmRKOflJjhEJRD5hjQPK3gY8lmgkoPxvhw2QCmGxNSzqCAPLW1cTrYYDr/exec';
         
         let transactions = [];
@@ -608,7 +636,6 @@
         const today = new Date();
         const formatRp = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
 
-        // Helper untuk mendapatkan rentang tanggal siklus makan (16 s/d 15)
         function getMakanCycleRange() {
             const now = new Date();
             let start, end;
@@ -764,6 +791,43 @@
         });
         document.getElementById('btn-reset-filter').addEventListener('click', () => { document.getElementById('filter-start').value = ''; document.getElementById('filter-end').value = ''; activeDateFilter = null; renderApp(); });
 
+        // FUNGSI KHUSUS UNTUK MEMPERBARUI KARTU OVERTIME DI DASHBOARD
+        function updateDashboardOvertimeCard() {
+            const now = new Date();
+            const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const monthName = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+            let totalJam = 0;
+            let totalUpah = 0;
+
+            if (Array.isArray(otData)) {
+                otData.forEach(ot => {
+                    if (!ot.date) return;
+                    let matchBulan = '';
+                    const d = new Date(ot.date);
+                    if (!isNaN(d.getTime())) {
+                        matchBulan = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    } else {
+                        matchBulan = ot.date.substring(0, 7);
+                    }
+
+                    if (matchBulan === currentMonthStr) {
+                        const hrs = parseFloat(ot.hours) || 0;
+                        totalJam += hrs;
+                        totalUpah += hitungUpahLembur(hrs);
+                    }
+                });
+            }
+
+            const elPeriod = document.getElementById('dash-ot-period');
+            const elHours = document.getElementById('dash-ot-hours');
+            const elWage = document.getElementById('dash-ot-wage');
+
+            if (elPeriod) elPeriod.innerText = `Periode: ${monthName}`;
+            if (elHours) elHours.innerText = `${totalJam} Jam`;
+            if (elWage) elWage.innerText = formatRp(totalUpah);
+        }
+
         function renderApp() {
             let totalInc = 0; let totalExp = 0;
             tableRecent.innerHTML = '';
@@ -792,9 +856,7 @@
             document.getElementById('goal-current').innerText = formatRp(Math.max(totalBalance, 0));
             document.getElementById('goal-percent').innerText = `${goalPercentage.toFixed(1)}%`;
 
-            // ==============================================================
-            // LOGIKA BARU KARTU MAKAN DASHBOARD (SINKRON DENGAN DAILY COST)
-            // ==============================================================
+            // LOGIKA KARTU MAKAN DASHBOARD
             const nowTime = new Date(); 
             const todayStart = new Date(nowTime.getFullYear(), nowTime.getMonth(), nowTime.getDate());
             const cycle = getMakanCycleRange();
@@ -804,7 +866,6 @@
             
             let spentMakan = 0;
             
-            // Loop data langsung dari dcData (Halaman Daily Cost)
             dcData.forEach(dc => { 
                 const d = new Date(dc.date); 
                 if (dc.category === 'Makan' && d.getTime() >= cycle.start.getTime() && d.getTime() <= cycle.end.getTime()) {
@@ -844,7 +905,9 @@
             else { statusText += "✅ Kondisi aman terkendali."; foodProgressBar.classList.add('bg-warning'); }
             document.getElementById('food-status-text').innerText = statusText;
 
-            calculateHistory14(); updateChart();
+            calculateHistory14(); 
+            updateChart();
+            updateDashboardOvertimeCard();
             
             if(typeof renderOvertime === 'function') renderOvertime();
         }
@@ -934,10 +997,12 @@
                 btnClaim.classList.replace('btn-secondary', 'btn-success');
                 btnClaim.innerHTML = '<i class="bi bi-wallet2 me-1"></i> Masukkan ke Dashboard';
             }
+
+            updateDashboardOvertimeCard();
         }
 
         // ==========================================
-        // 5. LOGIKA DATA DAILY COST (TERMASUK KARTU SIKLUS 16-15 & INDIKATOR + / - MAKAN)
+        // 5. LOGIKA DATA DAILY COST
         // ==========================================
         const savedDC = localStorage.getItem(DC_KEY);
         if (savedDC) { dcData = JSON.parse(savedDC); }
@@ -959,18 +1024,16 @@
             const sortedDC = [...dcData].sort((a, b) => new Date(b.date) - new Date(a.date));
 
             sortedDC.forEach(dc => {
-                dc.category = dc.category || 'Makan'; // Migrasi default untuk data lama
+                dc.category = dc.category || 'Makan';
                 totalCost += dc.amount;
 
                 const d = new Date(dc.date); 
                 const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
                 
-                // Hitung total makan pada siklus tanggal 16 s/d 15
                 if (dc.category === 'Makan' && d >= cycle.start && d <= cycle.end) {
                     totalMakanCycle += dc.amount;
                 }
 
-                // Kalkulasi Indikator Selisih + / - (Hanya berlaku untuk kategori Makan)
                 let statusBadge = '<span class="text-muted small">-</span>';
                 if (dc.category === 'Makan') {
                     const selisih = DAILY_FOOD_BUDGET - dc.amount;
@@ -1007,10 +1070,8 @@
                 tableDc.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Belum ada data pengeluaran harian.</td></tr>';
             }
 
-            // Update Total Pengeluaran Harian
             document.getElementById('dc-total-cost').innerText = formatRp(totalCost);
 
-            // Update Kartu Budget Makan (1 Juta / 30 Hari - Periode 16 s/d 15)
             const remainMakanCycle = PERIOD_FOOD_BUDGET - totalMakanCycle;
             const makanPercent = Math.min((totalMakanCycle / PERIOD_FOOD_BUDGET) * 100, 100);
 
@@ -1020,7 +1081,7 @@
         }
 
         // ==========================================
-        // 6. FUNGSI SINKRONISASI CLOUD GOOGLE SHEETS
+        // 6. FUNGSI SINKRONISASI CLOUD AMAN & PERBAIKAN DATA LOSS
         // ==========================================
         async function loadDataFromCloud() {
             const cloudBadge = document.getElementById('cloud-status');
@@ -1032,26 +1093,30 @@
                 const response = await fetch(cacheBusterUrl, { method: 'GET', redirect: 'follow' });
                 const cloudData = await response.json();
                 
-                if(cloudData && cloudData.transactions) {
-                    transactions = cloudData.transactions;
-                    otData = cloudData.overtime || [];
-                    dcData = cloudData.dailyCost || [];
-                    
-                    localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
-                    localStorage.setItem(OT_KEY, JSON.stringify(otData));
-                    localStorage.setItem(DC_KEY, JSON.stringify(dcData));
+                if (cloudData && typeof cloudData === 'object') {
+                    // Update array hanya jika cloud mengembalikan array valid (mencegah overwrite ke undefined)
+                    if (Array.isArray(cloudData.transactions)) {
+                        transactions = cloudData.transactions;
+                        localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+                    } else if (Array.isArray(cloudData)) {
+                        transactions = cloudData;
+                        localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+                    }
+
+                    if (Array.isArray(cloudData.overtime)) {
+                        otData = cloudData.overtime;
+                        localStorage.setItem(OT_KEY, JSON.stringify(otData));
+                    }
+
+                    if (Array.isArray(cloudData.dailyCost)) {
+                        dcData = cloudData.dailyCost;
+                        localStorage.setItem(DC_KEY, JSON.stringify(dcData));
+                    }
                     
                     renderApp();
                     if(typeof renderOvertime === 'function') renderOvertime();
                     if(typeof renderDailyCost === 'function') renderDailyCost();
                     
-                    cloudBadge.innerHTML = '<i class="bi bi-cloud-check"></i> Sinkronisasi Selesai';
-                    cloudBadge.className = 'badge bg-success ms-2 px-2 py-1 shadow-sm';
-                } 
-                else if (Array.isArray(cloudData)) {
-                    transactions = cloudData;
-                    localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
-                    renderApp();
                     cloudBadge.innerHTML = '<i class="bi bi-cloud-check"></i> Sinkronisasi Selesai';
                     cloudBadge.className = 'badge bg-success ms-2 px-2 py-1 shadow-sm';
                 }
@@ -1137,6 +1202,7 @@
             
             localStorage.setItem(OT_KEY, JSON.stringify(otData));
             renderOvertime();
+            renderApp();
             syncDataToCloud(); 
             
             document.getElementById('ot-hours').value = '';
@@ -1151,6 +1217,7 @@
                     
                     localStorage.setItem(OT_KEY, JSON.stringify(otData));
                     renderOvertime();
+                    renderApp();
                     syncDataToCloud();
                 }
             }
@@ -1217,7 +1284,7 @@
             
             localStorage.setItem(DC_KEY, JSON.stringify(dcData));
             renderDailyCost();
-            renderApp(); // Update Dashboard secara Realtime
+            renderApp();
             syncDataToCloud(); 
             
             document.getElementById('dc-amount').value = '';
@@ -1232,7 +1299,7 @@
                     
                     localStorage.setItem(DC_KEY, JSON.stringify(dcData));
                     renderDailyCost();
-                    renderApp(); // Update Dashboard secara Realtime
+                    renderApp();
                     syncDataToCloud();
                 }
             }
@@ -1274,6 +1341,7 @@
 
                     saveData(); 
                     renderDailyCost(); 
+                    renderOvertime();
                     alert('Data berhasil dipulihkan dan disinkronisasi ke Cloud!');
                 } catch (err) { alert('Gagal membaca file JSON!'); }
                 fileImportEl.value = ''; 
@@ -1290,6 +1358,7 @@
                 localStorage.removeItem(DC_KEY);
                 saveData();
                 renderDailyCost();
+                renderOvertime();
                 alert('Aplikasi telah direset.');
             } 
         });

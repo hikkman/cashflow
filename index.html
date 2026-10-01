@@ -718,6 +718,16 @@
         const today = new Date();
         const formatRp = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
 
+        // Fungsi penentu bulan siklus berjalan (Tgl 16 - 15)
+        function getCurrentCycleMonth(dateInput = new Date()) {
+            const d = new Date(dateInput);
+            if (isNaN(d.getTime())) return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+            if (d.getDate() < 16) {
+                d.setMonth(d.getMonth() - 1);
+            }
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
         // Siklus berjalan secara Real-time untuk Dashboard
         function getMakanCycleRange() {
             const now = new Date();
@@ -1085,8 +1095,8 @@
         if (savedDC) { dcData = JSON.parse(savedDC); }
 
         document.getElementById('dc-date').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-        // Set filter bulan awal ke bulan saat ini
-        document.getElementById('dc-filter-month').value = currentMonthStr; 
+        // Set filter bulan awal ke siklus berjalan (Tgl 16 - 15)
+        document.getElementById('dc-filter-month').value = getCurrentCycleMonth(today); 
         document.getElementById('dc-filter-month').addEventListener('change', renderDailyCost);
 
         function renderDailyCost() {
@@ -1106,6 +1116,7 @@
 
             // Baca nilai filter dari UI
             const filterBulan = document.getElementById('dc-filter-month').value; 
+            if (!filterBulan) return;
             const [fYear, fMonth] = filterBulan.split('-');
             const year = parseInt(fYear);
             const month = parseInt(fMonth) - 1; // Konversi ke base-0 month JS
@@ -1416,9 +1427,10 @@
         document.getElementById('dc-form').addEventListener('submit', function(e) {
             e.preventDefault();
             
+            const dcDateVal = document.getElementById('dc-date').value;
             const newDC = {
                 id: Date.now(),
-                date: document.getElementById('dc-date').value,
+                date: dcDateVal,
                 category: document.getElementById('dc-category').value,
                 amount: parseFloat(document.getElementById('dc-amount').value),
                 desc: document.getElementById('dc-desc').value
@@ -1426,6 +1438,12 @@
             dcData.push(newDC);
             
             localStorage.setItem(DC_KEY, JSON.stringify(dcData));
+            
+            // Otomatis sesuaikan filter ke siklus dari tanggal transaksi
+            if (dcDateVal) {
+                document.getElementById('dc-filter-month').value = getCurrentCycleMonth(dcDateVal);
+            }
+
             renderDailyCost();
             renderApp();
             syncDataToCloud(); 

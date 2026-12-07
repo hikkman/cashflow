@@ -2,8 +2,8 @@
 <html lang="id" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sistem Keuangan Pribadi (Cloud Sync)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cashflow</title>
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
@@ -27,13 +27,13 @@
         .animate-widget { opacity: 0; transform: translateY(20px); transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
         .animate-widget.appear { opacity: 1; transform: translateY(0); }
         .card { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05); margin-bottom: 1.5rem; border-radius: 0.5rem; transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.3s ease, border-color 0.3s ease; }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12) !important; }
+        @media (hover: hover) and (pointer: fine) { .card:hover { transform: translateY(-5px); box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.12) !important; } }
         .card-header { background-color: transparent; border-bottom: 1px solid rgba(0,0,0,0.08); font-weight: 600; padding: 1rem 1.25rem; }
         .icon-box { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; transition: transform 0.3s ease; }
         .card:hover .icon-box { transform: scale(1.1) rotate(5deg); }
         #theme-toggle i { display: inline-block; transition: transform 0.4s ease; }
         #theme-toggle:hover i { transform: scale(1.1) rotate(30deg); }
-        .progress-bar { transition: width 1.2rem cubic-bezier(0.4, 0, 0.2, 1); }
+        .progress-bar { transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
         .table tbody tr { transition: background-color 0.2s ease; }
         .del-btn, .del-ot-btn, .del-dc-btn, .del-budget-btn { transition: transform 0.2s ease, color 0.2s ease; }
         .del-btn:hover, .del-ot-btn:hover, .del-dc-btn:hover, .del-budget-btn:hover { transform: scale(1.2); }
@@ -67,6 +67,19 @@
             .animate-widget { opacity: 1; transform: translateY(0); transition: none; }
         }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+
+        #toast-box{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:2000;display:flex;flex-direction:column;gap:8px;width:min(92vw,420px)}
+        @media (min-width:768px){#toast-box{bottom:24px}}
+        .app-toast{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#212529;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:.9rem}
+        .app-toast button{background:transparent;border:0;color:#ffc107;font-weight:700;padding:0 4px}
+        .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:1030;display:flex;background:var(--bs-body-bg);border-top:1px solid var(--bs-border-color);padding-bottom:env(safe-area-inset-bottom,0)}
+        .bottom-nav button{flex:1;background:none;border:0;padding:8px 2px;font-size:.7rem;color:var(--bs-secondary-color);display:flex;flex-direction:column;align-items:center;gap:2px}
+        .bottom-nav button i{font-size:1.25rem}.bottom-nav button.active{color:var(--bs-primary);font-weight:700}
+        #fab-add{position:fixed;right:16px;bottom:84px;z-index:1031;width:56px;height:56px;border-radius:50%;border:0;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+        @media (min-width:768px){#fab-add{bottom:24px;right:24px}}
+        @media (max-width:767.98px){body{padding-bottom:72px}}
+        @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+        .nav-btn:focus-visible,.bottom-nav button:focus-visible,#fab-add:focus-visible{outline:3px solid #ffc107;outline-offset:2px}
     </style>
 </head>
 <body>
@@ -131,6 +144,7 @@
 
             <!-- VIEW: DASHBOARD -->
             <div id="view-dashboard" class="tab-pane-custom active">
+                <div id="payday-banner" class="alert alert-info py-2 small mb-3" role="status"></div>
                 <div class="row mb-4">
                     <div class="col-md-6 mb-3 mb-md-0 animate-widget">
                         <div class="card h-100 border-0 bg-primary text-white shadow mb-0" style="background: linear-gradient(45deg, #0d6efd, #0dcaf0);">
@@ -142,7 +156,7 @@
                                     </div>
                                     <div class="text-end">
                                         <div class="small text-white-50 mb-1">Terkumpul: <span id="goal-current" class="fw-bold text-white">Rp 0</span></div>
-                                        <div class="small text-white-50">Target: <span class="fw-bold text-white">Rp 24.000.000</span></div>
+                                        <div class="small text-white-50">Target: <span id="goal-target-display" class="fw-bold text-white">Rp 24.000.000</span></div>
                                     </div>
                                 </div>
                                 <div class="progress" style="height: 10px; background-color: rgba(255,255,255,0.2);">
@@ -442,6 +456,7 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <button id="btn-claim-ot" class="btn btn-sm btn-success"><i class="bi bi-wallet2 me-1"></i> Masukkan ke Dashboard</button>
                                     <input type="month" id="ot-filter-month" class="form-control form-control-sm w-auto" title="Filter Bulan Lembur">
+                                    <button type="button" id="btn-pdf-ot" class="btn btn-sm btn-danger text-nowrap" title="Unduh PDF lembur bulan yang dipilih (tgl 1 - akhir bulan)"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</button>
                                 </div>
                             </div>
                             <div class="card-body p-0">
@@ -477,7 +492,7 @@
                                         <h3 class="mb-0 fw-bold" id="dc-makan-spent">Rp 0 <span class="fs-6 fw-normal text-white-50" id="dc-makan-limit-display">/ Rp 1.000.000</span></h3>
                                     </div>
                                     <div class="text-end">
-                                        <div class="small text-white-50 mb-1">Target Harian: <span class="fw-bold text-white">Rp 30.000</span></div>
+                                        <div class="small text-white-50 mb-1">Target Harian: <span id="dc-daily-target-display" class="fw-bold text-white">Rp 30.000</span></div>
                                         <div class="small text-white-50">Sisa Budget: <span id="dc-makan-remain" class="fw-bold text-white">Rp 0</span></div>
                                     </div>
                                 </div>
@@ -580,6 +595,7 @@
                                 <div class="d-flex align-items-center gap-2">
                                     <label class="small fw-bold mb-0 text-muted d-none d-md-block" title="Siklus dimulai tanggal 16 di bulan ini s/d tanggal 15 bulan depan.">Pilih Siklus:</label>
                                     <input type="month" id="dc-filter-month" class="form-control form-control-sm w-auto" title="Pilih bulan untuk melihat siklus (Tgl 16 - 15)">
+                                    <button type="button" id="btn-pdf-dc" class="btn btn-sm btn-danger text-nowrap" title="Unduh PDF riwayat siklus yang dipilih (tgl 16 - 15)"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</button>
                                 </div>
                             </div>
                             <div class="card-body p-0">
@@ -622,6 +638,22 @@
                                                 <input type="number" id="setting-food-budget" class="form-control" min="0" step="50000" required>
                                             </div>
                                             <div class="form-text small">Standard anggaran makan dalam satu siklus (16-15).</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold small text-primary"><i class="bi bi-calendar-day me-1"></i> Target Makan Harian (Rp)</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">Rp</span>
+                                                <input type="number" id="setting-daily-food" class="form-control" min="1" step="1000" required>
+                                            </div>
+                                            <div class="form-text small">Batas pengeluaran makan per hari (dipakai untuk status +/- di Daily Cost).</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold small text-primary"><i class="bi bi-flag me-1"></i> Target Tabungan / Pernikahan (Rp)</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">Rp</span>
+                                                <input type="number" id="setting-saving-target" class="form-control" min="1" step="100000" required>
+                                            </div>
+                                            <div class="form-text small">Target saldo untuk progress di Dashboard.</div>
                                         </div>
                                     </div>
                                     <hr class="my-4">
@@ -699,6 +731,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
 <script>
     try {
@@ -706,7 +740,8 @@
         const OT_KEY = 'overtime_db';
         const DC_KEY = 'dailycost_db'; 
         const BUDGET_CONFIG_KEY = 'budget_config_db';
-        const TARGET_TABUNGAN = 24000000; 
+        let TARGET_TABUNGAN = 24000000;
+        let dailyFoodTarget = 30000; 
 
         let periodFoodBudget = 1000000; 
         let fixedBudgets = {
@@ -744,13 +779,34 @@
             if (el) el.innerHTML = html;
         }
 
+        // ID unik & monoton (mencegah bentrok ID di milidetik yang sama)
+        let lastGeneratedId = 0;
+        function genId() {
+            lastGeneratedId = Math.max(Date.now(), lastGeneratedId + 1);
+            return lastGeneratedId;
+        }
+
+        function applyBudgetConfig(cfg) {
+            if (!cfg || typeof cfg !== 'object') return;
+            const food = parseFloat(cfg.food);
+            if (!isNaN(food) && food >= 0) periodFoodBudget = food;
+            if (cfg.fixed && typeof cfg.fixed === 'object') fixedBudgets = cfg.fixed;
+            const daily = parseFloat(cfg.dailyFood);
+            if (!isNaN(daily) && daily > 0) dailyFoodTarget = daily;
+            const goal = parseFloat(cfg.savingTarget);
+            if (!isNaN(goal) && goal > 0) TARGET_TABUNGAN = goal;
+        }
+
+        function getBudgetConfig() {
+            return { food: periodFoodBudget, fixed: fixedBudgets, dailyFood: dailyFoodTarget, savingTarget: TARGET_TABUNGAN };
+        }
+
         function loadBudgetSettings() {
             const savedSettings = localStorage.getItem(BUDGET_CONFIG_KEY);
             if (savedSettings) {
                 try {
                     const parsed = JSON.parse(savedSettings);
-                    if (parsed.food) periodFoodBudget = parseFloat(parsed.food);
-                    if (parsed.fixed) fixedBudgets = parsed.fixed;
+                    applyBudgetConfig(parsed);
                 } catch(e) {}
             }
         }
@@ -969,8 +1025,37 @@
             2: 115922, 3: 182164, 7: 463689, 8: 563051, 10: 828017, 11: 960499
         };
 
-        function hitungUpahLembur(jam) {
-            return TABEL_UPAH_LEMBUR[jam] || 0; 
+        // Upah per jam dasar hasil penurunan dari tabel acuan (upah/jam x pengali)
+        const UPAH_DASAR_PER_JAM = 33120.66;
+
+        function parseTanggalLokal(tanggal) {
+            if (!tanggal) return null;
+            const m = String(tanggal).match(/^(\d{4})-(\d{2})-(\d{2})$/);   // hanya tanggal murni; format ISO/UTC diurai apa adanya
+            if (m) return new Date(parseInt(m[1]), parseInt(m[2]) - 1, parseInt(m[3]));
+            const d = new Date(tanggal);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        // Jam yang ada di tabel acuan -> nilai tabel (tidak berubah).
+        // Jam lain -> estimasi rumus: hari kerja (1,5x jam pertama, 2x berikutnya),
+        // hari Minggu (2x untuk 7 jam pertama, 3x jam ke-8, 4x jam ke-9 dst).
+        function hitungUpahLembur(jam, tanggal) {
+            const h = parseFloat(jam) || 0;
+            if (h <= 0) return 0;
+            if (TABEL_UPAH_LEMBUR[h] !== undefined) return TABEL_UPAH_LEMBUR[h];
+
+            const d = parseTanggalLokal(tanggal);
+            const hariLibur = d ? d.getDay() === 0 : false;
+
+            let unit = 0;
+            for (let i = 1; i <= Math.ceil(h); i++) {
+                const bagian = Math.min(1, h - (i - 1));
+                let pengali;
+                if (hariLibur) pengali = i <= 7 ? 2 : (i === 8 ? 3 : 4);
+                else pengali = i === 1 ? 1.5 : 2;
+                unit += pengali * bagian;
+            }
+            return Math.round(unit * UPAH_DASAR_PER_JAM);
         }
 
         function updateDashboardOvertimeCard() {
@@ -1001,13 +1086,13 @@
                     if (matchBulan === currentMonthStr) {
                         const hrs = parseFloat(ot.hours) || 0;
                         totalJam += hrs;
-                        totalUpah += hitungUpahLembur(hrs);
+                        totalUpah += hitungUpahLembur(hrs, ot.date);
                     }
 
                     if (matchTanggal === todayStr) {
                         const hrs = parseFloat(ot.hours) || 0;
                         dailyJam += hrs;
-                        dailyUpah += hitungUpahLembur(hrs);
+                        dailyUpah += hitungUpahLembur(hrs, ot.date);
                     }
                 });
             }
@@ -1102,6 +1187,7 @@
 
             const goalPercentage = Math.min((totalBalance / TARGET_TABUNGAN) * 100, 100);
             setSafeText('goal-current', formatRp(Math.max(totalBalance, 0)));
+            setSafeText('goal-target-display', formatRp(TARGET_TABUNGAN));
             setSafeText('goal-percent', `${goalPercentage.toFixed(1)}%`);
 
             const nowTime = new Date(); 
@@ -1192,7 +1278,7 @@
 
             filteredOT.forEach(ot => {
                 totalJam += ot.hours;
-                const upah = hitungUpahLembur(ot.hours); 
+                const upah = hitungUpahLembur(ot.hours, ot.date); 
                 totalUpahBulanan += upah;
                 
                 const d = new Date(ot.date); 
@@ -1250,9 +1336,10 @@
         }
 
         function updateCategorySelectOptions() {
+            setSafeText('dc-daily-target-display', formatRp(dailyFoodTarget));
             const dcCatSelect = document.getElementById('dc-category');
             if(!dcCatSelect) return;
-            dcCatSelect.innerHTML = `<option value="Makan">Makan (Target Harian Rp 30.000)</option>`;
+            dcCatSelect.innerHTML = `<option value="Makan">Makan (Target Harian ${formatRp(dailyFoodTarget)})</option>`;
             
             for (const [catName, limit] of Object.entries(fixedBudgets)) {
                 dcCatSelect.appendChild(new Option(`${catName} (${formatRp(limit)})`, catName));
@@ -1313,13 +1400,13 @@
 
                 let statusBadge = '<span class="text-muted small">-</span>';
                 if (dc.category === 'Makan') {
-                    const selisih = 30000 - dc.amount;
+                    const selisih = dailyFoodTarget - dc.amount;
                     if (selisih > 0) {
                         statusBadge = `<span class="badge bg-success bg-opacity-10 text-success border border-success fw-bold">+ ${formatRp(selisih)}</span>`;
                     } else if (selisih < 0) {
                         statusBadge = `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger fw-bold">- ${formatRp(Math.abs(selisih))}</span>`;
                     } else {
-                        statusBadge = `<span class="badge bg-secondary bg-opacity-10 text-secondary border fw-bold">Pas (30rb)</span>`;
+                        statusBadge = `<span class="badge bg-secondary bg-opacity-10 text-secondary border fw-bold">Pas (${formatRp(dailyFoodTarget)})</span>`;
                     }
                 } else if (fixedBudgets[dc.category] !== undefined) {
                     statusBadge = `<span class="badge bg-info bg-opacity-10 text-info border border-info fw-bold">Pos Tetap</span>`;
@@ -1402,6 +1489,10 @@
         function renderSettingsView() {
             const foodInput = document.getElementById('setting-food-budget');
             if (foodInput) foodInput.value = periodFoodBudget;
+            const dailyInput = document.getElementById('setting-daily-food');
+            if (dailyInput) dailyInput.value = dailyFoodTarget;
+            const goalInput = document.getElementById('setting-saving-target');
+            if (goalInput) goalInput.value = TARGET_TABUNGAN;
             
             const tableFixed = document.getElementById('table-settings-fixed');
             if (!tableFixed) return;
@@ -1474,10 +1565,12 @@
                     }
                 });
 
-                localStorage.setItem(BUDGET_CONFIG_KEY, JSON.stringify({
-                    food: periodFoodBudget,
-                    fixed: fixedBudgets
-                }));
+                const newDaily = parseFloat(document.getElementById('setting-daily-food').value);
+                if (!isNaN(newDaily) && newDaily > 0) dailyFoodTarget = newDaily;
+                const newGoal = parseFloat(document.getElementById('setting-saving-target').value);
+                if (!isNaN(newGoal) && newGoal > 0) TARGET_TABUNGAN = newGoal;
+
+                localStorage.setItem(BUDGET_CONFIG_KEY, JSON.stringify(getBudgetConfig()));
 
                 renderDailyCost();
                 renderApp();
@@ -1486,94 +1579,251 @@
             });
         }
 
-        async function loadDataFromCloud() {
-            const cloudBadge = document.getElementById('cloud-status');
-            if (cloudBadge) {
-                cloudBadge.innerHTML = '<i class="bi bi-arrow-repeat"></i> Menyinkronkan...';
-                cloudBadge.className = 'badge bg-warning text-dark ms-2 px-2 py-1 shadow-sm';
-            }
-            
-            try {
-                const cacheBusterUrl = SCRIPT_URL + "?t=" + new Date().getTime();
-                const response = await fetch(cacheBusterUrl, { method: 'GET', redirect: 'follow' });
-                const cloudData = await response.json();
-                
-                if (cloudData && typeof cloudData === 'object') {
-                    if (Array.isArray(cloudData.transactions)) {
-                        transactions = cloudData.transactions;
-                        localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
-                    }
-                    if (Array.isArray(cloudData.overtime)) {
-                        otData = cloudData.overtime;
-                        localStorage.setItem(OT_KEY, JSON.stringify(otData));
-                    }
-                    if (Array.isArray(cloudData.dailyCost)) {
-                        dcData = cloudData.dailyCost;
-                        localStorage.setItem(DC_KEY, JSON.stringify(dcData));
-                    }
-                    if (cloudData.budgetConfig) {
-                        periodFoodBudget = cloudData.budgetConfig.food || periodFoodBudget;
-                        fixedBudgets = cloudData.budgetConfig.fixed || fixedBudgets;
-                        localStorage.setItem(BUDGET_CONFIG_KEY, JSON.stringify(cloudData.budgetConfig));
-                    }
-                    
-                    renderApp();
-                    renderOvertime();
-                    renderDailyCost();
-                    renderSettingsView();
-                    
-                    if (cloudBadge) {
-                        cloudBadge.innerHTML = '<i class="bi bi-cloud-check"></i> Sinkronisasi Selesai';
-                        cloudBadge.className = 'badge bg-success ms-2 px-2 py-1 shadow-sm';
-                    }
-                }
-            } catch (err) {
-                if (cloudBadge) {
-                    cloudBadge.innerHTML = '<i class="bi bi-cloud-slash"></i> Mode Offline';
-                    cloudBadge.className = 'badge bg-secondary ms-2 px-2 py-1 shadow-sm';
-                }
-            }
-        }
+        // ===================== SINKRONISASI CLOUD =====================
+        // Opsional: isi dengan token rahasia yang SAMA dengan TOKEN di Google Apps Script.
+        // Kosong = tanpa token (perilaku lama).
+        const API_TOKEN = '';
+        const SYNC_META_KEY = 'sync_meta_db';
+        const SYNC_RETRY_MS = 60000;
 
-        async function syncDataToCloud() {
-            const cloudBadge = document.getElementById('cloud-status');
-            if (cloudBadge) {
-                cloudBadge.innerHTML = '<i class="bi bi-cloud-upload"></i> Menyimpan...';
-                cloudBadge.className = 'badge bg-primary ms-2 px-2 py-1 shadow-sm';
-            }
-            
+        function loadSyncMeta() {
+            // Pertama kali (belum ada meta): dirty = true -> data lokal lama DIGABUNG dengan cloud, bukan menimpa.
+            const fresh = { dirty: true, forceReset: false, deleted: { tx: [], ot: [], dc: [] } };
+            const raw = localStorage.getItem(SYNC_META_KEY);
+            if (!raw) return fresh;
             try {
-                const payload = {
-                    transactions: transactions,
-                    overtime: otData,
-                    dailyCost: dcData,
-                    budgetConfig: {
-                        food: periodFoodBudget,
-                        fixed: fixedBudgets
+                const m = JSON.parse(raw);
+                const d = m.deleted || {};
+                return {
+                    dirty: !!m.dirty,
+                    forceReset: !!m.forceReset,
+                    deleted: {
+                        tx: Array.isArray(d.tx) ? d.tx : [],
+                        ot: Array.isArray(d.ot) ? d.ot : [],
+                        dc: Array.isArray(d.dc) ? d.dc : []
                     }
                 };
+            } catch (e) { return fresh; }
+        }
 
-                await fetch(SCRIPT_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                
-                if (cloudBadge) {
-                    cloudBadge.innerHTML = '<i class="bi bi-cloud-check"></i> Tersimpan di Cloud';
-                    cloudBadge.className = 'badge bg-success ms-2 px-2 py-1 shadow-sm';
+        let syncMeta = loadSyncMeta();
+        let localVersion = 0;
+        let cloudLoadOk = false;
+        let loadingCloud = false;
+        let syncing = false, syncQueued = false, forceQueued = false;
+        let syncTimer = null;
+
+        function saveSyncMeta() { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch (e) {} }
+        function markDirty() { localVersion++; syncMeta.dirty = true; saveSyncMeta(); }
+        function recordDeletion(kind, id) {
+            if (!syncMeta.deleted[kind].includes(id)) syncMeta.deleted[kind].push(id);
+            markDirty();
+        }
+        function undeleteIds(kind, arr) {
+            const ids = new Set(arr.map(a => a.id));
+            syncMeta.deleted[kind] = syncMeta.deleted[kind].filter(id => !ids.has(id));
+            saveSyncMeta();
+        }
+
+        function setCloudBadge(state, detail) {
+            const b = document.getElementById('cloud-status');
+            if (!b) return;
+            const map = {
+                checking: ['<i class="bi bi-arrow-repeat"></i> Menyinkronkan...', 'badge bg-warning text-dark'],
+                saving:   ['<i class="bi bi-cloud-upload"></i> Menyimpan...', 'badge bg-primary'],
+                saved:    ['<i class="bi bi-cloud-check"></i> Tersimpan di Cloud', 'badge bg-success'],
+                synced:   ['<i class="bi bi-cloud-check"></i> Sinkronisasi Selesai', 'badge bg-success'],
+                offline:  ['<i class="bi bi-cloud-slash"></i> Mode Offline', 'badge bg-secondary'],
+                pending:  ['<i class="bi bi-cloud-slash"></i> Tertunda (belum tersimpan)', 'badge bg-danger']
+            };
+            const item = map[state] || map.offline;
+            b.innerHTML = item[0];
+            b.className = item[1] + ' ms-2 px-2 py-1 shadow-sm';
+            b.title = detail || '';
+        }
+
+        function getPayload() {
+            return { transactions: transactions, overtime: otData, dailyCost: dcData, budgetConfig: getBudgetConfig() };
+        }
+
+        function downloadBackup(prefix) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(getPayload())], { type: 'application/json' }));
+            a.download = `${prefix}_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        function persistLocalData() {
+            localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+            localStorage.setItem(OT_KEY, JSON.stringify(otData));
+            localStorage.setItem(DC_KEY, JSON.stringify(dcData));
+            localStorage.setItem(BUDGET_CONFIG_KEY, JSON.stringify(getBudgetConfig()));
+        }
+
+        function renderAll() {
+            renderApp();
+            renderOvertime();
+            renderDailyCost();
+            renderSettingsView();
+        }
+
+        // Baca respons Apps Script dengan jujur: error HTTP, halaman error HTML, atau JSON {error:...} dianggap GAGAL.
+        async function readCloudResponse(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = (await res.text()).trim();
+            if (text.startsWith('<')) throw new Error('Respons bukan data (cek izin/deploy Apps Script)');
+            if (!text) return null;
+            if (/^error/i.test(text)) throw new Error(text.slice(0, 120));
+            let json;
+            try { json = JSON.parse(text); } catch (e) { return text; }
+            if (json && typeof json === 'object' &&
+                (json.error || json.status === 'error' || json.success === false || json.result === 'error')) {
+                throw new Error(String(json.error || json.message || 'Ditolak server'));
+            }
+            return json;
+        }
+
+        async function fetchCloud() {
+            let url = SCRIPT_URL + '?t=' + new Date().getTime();
+            if (API_TOKEN) url += '&token=' + encodeURIComponent(API_TOKEN);
+            const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+            const data = await readCloudResponse(res);
+            if (!data || typeof data !== 'object') throw new Error('Format data cloud tidak dikenali');
+            return data;
+        }
+
+        async function postToCloud(payload) {
+            const body = API_TOKEN ? Object.assign({}, payload, { token: API_TOKEN }) : payload;
+            const res = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(body),
+                redirect: 'follow'
+            });
+            await readCloudResponse(res);
+        }
+
+        function mergeById(cloudArr, localArr, deletedIds) {
+            const map = new Map();
+            (Array.isArray(cloudArr) ? cloudArr : []).forEach(x => { if (x && x.id !== undefined) map.set(x.id, x); });
+            localArr.forEach(x => map.set(x.id, x));
+            deletedIds.forEach(id => map.delete(id));
+            return Array.from(map.values());
+        }
+
+        // Gabungkan (union) data cloud + lokal; item yang dihapus di perangkat ini tidak dihidupkan lagi.
+        function mergeCloudIntoLocal(cloud) {
+            const before = JSON.stringify([transactions, otData, dcData]);
+            transactions = mergeById(cloud.transactions, transactions, syncMeta.deleted.tx);
+            otData = mergeById(cloud.overtime, otData, syncMeta.deleted.ot);
+            dcData = mergeById(cloud.dailyCost, dcData, syncMeta.deleted.dc);
+            persistLocalData();
+            return before !== JSON.stringify([transactions, otData, dcData]);
+        }
+
+        function replaceLocalWithCloud(cloud) {
+            if (Array.isArray(cloud.transactions)) transactions = cloud.transactions;
+            if (Array.isArray(cloud.overtime)) otData = cloud.overtime;
+            if (Array.isArray(cloud.dailyCost)) dcData = cloud.dailyCost;
+            if (cloud.budgetConfig) applyBudgetConfig(cloud.budgetConfig);
+            persistLocalData();
+        }
+
+        async function loadDataFromCloud() {
+            if (loadingCloud) return;
+            loadingCloud = true;
+            setCloudBadge('checking');
+            try {
+                if (syncMeta.forceReset) {
+                    // Ada reset yang belum sampai ke cloud: selesaikan dulu, jangan menggabung data lama.
+                    cloudLoadOk = true;
+                    await runSync(true);
+                    return;
                 }
+                const cloud = await fetchCloud();
+                if (syncMeta.dirty) {
+                    mergeCloudIntoLocal(cloud);      // ada perubahan lokal belum terkirim -> gabung
+                } else {
+                    replaceLocalWithCloud(cloud);    // tidak ada perubahan lokal -> cloud adalah sumber kebenaran
+                }
+                cloudLoadOk = true;
+                renderAll();
+                if (syncMeta.dirty) await runSync();
+                else setCloudBadge('synced');
             } catch (err) {
-                if (cloudBadge) {
-                    cloudBadge.innerHTML = '<i class="bi bi-cloud-slash"></i> Tertunda (Offline)';
-                    cloudBadge.className = 'badge bg-danger ms-2 px-2 py-1 shadow-sm';
-                }
+                setCloudBadge('offline', err && err.message);
+            } finally {
+                loadingCloud = false;
             }
         }
 
-        function saveData() { 
-            localStorage.setItem(DATA_KEY, JSON.stringify(transactions)); 
-            renderApp(); 
+        async function runSync(force = false) {
+            if (!force && !syncMeta.forceReset && !cloudLoadOk) {
+                // Data cloud belum berhasil dimuat: JANGAN menulis agar data cloud tidak tertimpa data lokal lama.
+                setCloudBadge('pending', 'Menunggu data cloud berhasil dimuat sebelum menyimpan');
+                return;
+            }
+            if (syncing) {
+                syncQueued = true;
+                if (force) forceQueued = true;
+                return;
+            }
+            syncing = true;
+            try {
+                do {
+                    syncQueued = false;
+                    const useForce = force || forceQueued || syncMeta.forceReset;
+                    forceQueued = false;
+                    force = false;
+                    setCloudBadge('saving');
+
+                    if (!useForce) {
+                        // Ambil versi terbaru dari cloud & gabungkan dulu, supaya perubahan dari perangkat lain tidak tertimpa.
+                        const cloud = await fetchCloud();
+                        if (mergeCloudIntoLocal(cloud)) renderAll();
+                    }
+
+                    const versionAtSend = localVersion;
+                    await postToCloud(getPayload());
+
+                    if (versionAtSend === localVersion) {
+                        syncMeta.dirty = false;
+                        syncMeta.forceReset = false;
+                        syncMeta.deleted = { tx: [], ot: [], dc: [] };
+                        saveSyncMeta();
+                    } else {
+                        syncQueued = true;   // ada perubahan baru saat mengirim -> kirim lagi
+                    }
+                } while (syncQueued);
+                setCloudBadge('saved');
+            } catch (err) {
+                setCloudBadge('pending', err && err.message);
+            } finally {
+                syncing = false;
+            }
+        }
+
+        // Dipanggil setiap ada perubahan data (nama dipertahankan agar semua pemanggil lama tetap jalan).
+        function syncDataToCloud() {
+            markDirty();
+            if (cloudLoadOk) setCloudBadge('saving');
+            else setCloudBadge('pending', 'Menunggu data cloud berhasil dimuat sebelum menyimpan');
+            clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => runSync(), 400);
+        }
+
+        window.addEventListener('online', () => {
+            if (!cloudLoadOk) loadDataFromCloud();
+            else if (syncMeta.dirty) runSync();
+        });
+        setInterval(() => {
+            if (!cloudLoadOk) loadDataFromCloud();
+            else if (syncMeta.dirty && !syncing) runSync();
+        }, SYNC_RETRY_MS);
+
+        function saveData() {
+            localStorage.setItem(DATA_KEY, JSON.stringify(transactions));
+            renderApp();
             syncDataToCloud();
         }
 
@@ -1581,7 +1831,7 @@
             formEl.addEventListener('submit', function(e) {
                 e.preventDefault();
                 const finalDate = `${dateEl.value}T${new Date().toISOString().split('T')[1]}`;
-                transactions.push({ id: Date.now(), date: finalDate, type: typeEl.value, category: catEl.value, desc: descEl.value, amount: parseFloat(amountEl.value) });
+                transactions.push({ id: genId(), date: finalDate, type: typeEl.value, category: catEl.value, desc: descEl.value, amount: parseFloat(amountEl.value) });
                 saveData(); formEl.reset();
                 if (dateEl) dateEl.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
                 if (typeEl) typeEl.value = 'expense'; updateCategories();
@@ -1592,8 +1842,10 @@
             tableRecent.addEventListener('click', function(e) {
                 if (e.target.closest('.del-btn')) {
                     const btn = e.target.closest('.del-btn');
-                    if(confirm('Yakin ingin menghapus riwayat transaksi ini?')) {
-                        transactions = transactions.filter(x => x.id !== parseInt(btn.getAttribute('data-id')));
+                    if (true) { { const _s = transactions.find(x => x.id === parseInt(btn.getAttribute('data-id'))); setTimeout(() => undoDelete('Transaksi dihapus.', 'tx', _s), 0); }
+                        const delId = parseInt(btn.getAttribute('data-id'));
+                        recordDeletion('tx', delId);
+                        transactions = transactions.filter(x => x.id !== delId);
                         saveData();
                     }
                 }
@@ -1606,13 +1858,18 @@
                 e.preventDefault();
                 const inputJam = parseFloat(document.getElementById('ot-hours').value);
                 
-                if(TABEL_UPAH_LEMBUR[inputJam] === undefined) {
-                    alert(`Gagal menyimpan! Jam lembur (${inputJam} jam) tidak ditemukan di tabel acuan. Silakan masukkan jam yang sesuai (contoh: 2, 3, 7, 8, 10, 11).`);
+                const inputTanggal = document.getElementById('ot-date').value;
+                if (isNaN(inputJam) || inputJam <= 0 || inputJam > 24) {
+                    alert('Masukkan jumlah jam lembur yang valid (0,5 - 24 jam).');
                     return;
+                }
+                if (TABEL_UPAH_LEMBUR[inputJam] === undefined) {
+                    const est = hitungUpahLembur(inputJam, inputTanggal);
+                    if (!confirm(`Jam lembur ${inputJam} jam tidak ada di tabel acuan.\n\nUpah dihitung dengan estimasi rumus: ${formatRp(est)}.\nLanjutkan menyimpan?`)) return;
                 }
 
                 const newOT = {
-                    id: Date.now(),
+                    id: genId(),
                     date: document.getElementById('ot-date').value,
                     hours: inputJam,
                     desc: document.getElementById('ot-desc').value
@@ -1634,8 +1891,10 @@
             tableOt.addEventListener('click', function(e) {
                 if (e.target.closest('.del-ot-btn')) {
                     const btn = e.target.closest('.del-ot-btn');
-                    if(confirm('Yakin ingin menghapus riwayat overtime ini?')) {
-                        otData = otData.filter(x => x.id !== parseInt(btn.getAttribute('data-id')));
+                    if (true) { { const _s = otData.find(x => x.id === parseInt(btn.getAttribute('data-id'))); setTimeout(() => undoDelete('Data overtime dihapus.', 'ot', _s), 0); }
+                        const delId = parseInt(btn.getAttribute('data-id'));
+                        recordDeletion('ot', delId);
+                        otData = otData.filter(x => x.id !== delId);
                         
                         localStorage.setItem(OT_KEY, JSON.stringify(otData));
                         renderOvertime();
@@ -1666,7 +1925,7 @@
 
                 let totalUpahBulanan = 0;
                 filteredOT.forEach(ot => {
-                    totalUpahBulanan += hitungUpahLembur(ot.hours);
+                    totalUpahBulanan += hitungUpahLembur(ot.hours, ot.date);
                 });
 
                 if (totalUpahBulanan === 0) { return alert('Total upah Rp 0. Cek kembali jam lembur Anda.'); }
@@ -1678,7 +1937,7 @@
                     const finalDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}T${nowTime}`;
                     
                     transactions.push({ 
-                        id: Date.now(), 
+                        id: genId(), 
                         date: finalDate, 
                         type: 'income', 
                         category: 'Uang Lembur', 
@@ -1700,7 +1959,7 @@
                 
                 const dcDateVal = document.getElementById('dc-date').value;
                 const newDC = {
-                    id: Date.now(),
+                    id: genId(),
                     date: dcDateVal,
                     category: document.getElementById('dc-category').value,
                     amount: parseFloat(document.getElementById('dc-amount').value),
@@ -1728,8 +1987,10 @@
             tableDc.addEventListener('click', function(e) {
                 if (e.target.closest('.del-dc-btn')) {
                     const btn = e.target.closest('.del-dc-btn');
-                    if(confirm('Yakin ingin menghapus data pengeluaran harian ini?')) {
-                        dcData = dcData.filter(x => x.id !== parseInt(btn.getAttribute('data-id')));
+                    if (true) { { const _s = dcData.find(x => x.id === parseInt(btn.getAttribute('data-id'))); setTimeout(() => undoDelete('Pengeluaran dihapus.', 'dc', _s), 0); }
+                        const delId = parseInt(btn.getAttribute('data-id'));
+                        recordDeletion('dc', delId);
+                        dcData = dcData.filter(x => x.id !== delId);
                         
                         localStorage.setItem(DC_KEY, JSON.stringify(dcData));
                         renderDailyCost();
@@ -1744,18 +2005,10 @@
         if (btnExport) {
             btnExport.addEventListener('click', function() {
                 if (!transactions.length && !otData.length && !dcData.length) return alert('Data kosong.');
-                const payload = { 
-                    transactions: transactions, 
-                    overtime: otData, 
-                    dailyCost: dcData,
-                    budgetConfig: {
-                        food: periodFoodBudget,
-                        fixed: fixedBudgets
-                    }
-                };
+                const payload = getPayload();
                 const a = document.createElement('a'); 
                 a.href = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" })); 
-                a.download = `Backup_DompetKu_${new Date().toISOString().split('T')[0]}.json`; 
+                a.download = `Backup_MyCashflow_${new Date().toISOString().split('T')[0]}.json`; 
                 a.click();
             });
         }
@@ -1786,12 +2039,12 @@
                             localStorage.setItem(DC_KEY, JSON.stringify(dcData));
 
                             if (importedData.budgetConfig) {
-                                periodFoodBudget = importedData.budgetConfig.food || periodFoodBudget;
-                                fixedBudgets = importedData.budgetConfig.fixed || fixedBudgets;
-                                localStorage.setItem(BUDGET_CONFIG_KEY, JSON.stringify(importedData.budgetConfig));
+                                applyBudgetConfig(importedData.budgetConfig);
+                                localStorage.setItem(BUDGET_CONFIG_KEY, JSON.stringify(getBudgetConfig()));
                             }
                         }
 
+                        undeleteIds('tx', transactions); undeleteIds('ot', otData); undeleteIds('dc', dcData);
                         saveData(); 
                         renderDailyCost(); 
                         renderOvertime();
@@ -1805,23 +2058,285 @@
 
         const btnReset = document.getElementById('btn-reset');
         if (btnReset) {
-            btnReset.addEventListener('click', function() { 
-                if(confirm('Seluruh data akan dihapus permanen dari perangkat dan Cloud. Lanjutkan?')) { 
-                    transactions = []; 
-                    otData = [];
-                    dcData = []; 
-                    localStorage.removeItem(DATA_KEY); 
-                    localStorage.removeItem(OT_KEY);
-                    localStorage.removeItem(DC_KEY);
-                    localStorage.removeItem(BUDGET_CONFIG_KEY);
-                    saveData();
-                    renderDailyCost();
-                    renderOvertime();
-                    renderSettingsView();
-                    alert('Aplikasi telah direset.');
-                } 
+            btnReset.addEventListener('click', async function() {
+                if (!confirm('Seluruh data akan dihapus permanen dari perangkat dan Cloud. Lanjutkan?')) return;
+                const konfirmasi = prompt('Untuk memastikan, ketik RESET (huruf besar) lalu tekan OK:');
+                if (konfirmasi !== 'RESET') { alert('Reset dibatalkan.'); return; }
+
+                const adaData = transactions.length || otData.length || dcData.length;
+                if (adaData) {
+                    downloadBackup('Backup_SEBELUM_RESET');   // cadangan otomatis sebelum menghapus
+                    await new Promise(r => setTimeout(r, 600));
+                }
+
+                transactions = [];
+                otData = [];
+                dcData = [];
+                localStorage.removeItem(DATA_KEY);
+                localStorage.removeItem(OT_KEY);
+                localStorage.removeItem(DC_KEY);
+                localStorage.removeItem(BUDGET_CONFIG_KEY);
+                syncMeta.deleted = { tx: [], ot: [], dc: [] };
+                syncMeta.forceReset = true;     // kirim apa adanya (tanpa menggabung data lama dari cloud)
+                markDirty();
+
+                renderAll();
+                await runSync(true);
+                alert(adaData
+                    ? 'Aplikasi telah direset. File cadangan otomatis sudah diunduh (cek folder Download).'
+                    : 'Aplikasi telah direset.');
             });
         }
+
+        // ===================== EXPORT PDF PER SIKLUS (Daily Cost: tgl 16 - 15 | Overtime: tgl 1 - akhir bulan) =====================
+        const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const pad2 = (n) => String(n).padStart(2, '0');
+
+        // 'YYYY-MM' = bulan awal siklus -> tgl 16 bulan itu s/d tgl 15 bulan berikutnya
+        function getCycleRange(cycleMonth) {
+            const parts = String(cycleMonth || '').split('-').map(Number);
+            let y = parts[0], m = parts[1];
+            if (!y || !m) {
+                const c = getCurrentCycleMonth(today).split('-').map(Number);
+                y = c[0]; m = c[1];
+            }
+            return { start: new Date(y, m - 1, 16, 0, 0, 0), end: new Date(y, m, 15, 23, 59, 59) };
+        }
+        // 'YYYY-MM' -> tgl 1 s/d hari terakhir bulan itu (siklus Overtime = bulan kalender)
+        function getMonthRange(monthStr) {
+            const parts = String(monthStr || '').split('-').map(Number);
+            let y = parts[0], m = parts[1];
+            if (!y || !m) { y = today.getFullYear(); m = today.getMonth() + 1; }
+            return { start: new Date(y, m - 1, 1, 0, 0, 0), end: new Date(y, m, 0, 23, 59, 59) };
+        }
+        function fmtTgl(d) { return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`; }
+        function fmtTglIso(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+        function fmtTglPanjang(d) { return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); }
+        function rpPdf(n) {
+            const v = Math.round(parseFloat(n) || 0);
+            const s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return (v < 0 ? '-Rp ' : 'Rp ') + s;
+        }
+        // Font bawaan PDF hanya mendukung huruf Latin; karakter lain (mis. emoji) dibuang.
+        function teksPdf(t) {
+            return String(t === undefined || t === null ? '' : t).replace(/[^\x20-\x7E\u00A1-\u00FF]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+        function dalamRentang(tanggal, range) {
+            const d = parseTanggalLokal(tanggal) || new Date(tanggal);
+            if (!d || isNaN(d.getTime())) return null;
+            return (d >= range.start && d <= range.end) ? d : null;
+        }
+
+        function mulaiPdf(judul, range) {
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                alert('Library PDF belum termuat. Pastikan perangkat terhubung ke internet, lalu muat ulang halaman.');
+                return null;
+            }
+            const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+            if (typeof doc.autoTable !== 'function') {
+                alert('Plugin tabel PDF belum termuat. Muat ulang halaman lalu coba lagi.');
+                return null;
+            }
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(0);
+            doc.text(judul, 14, 16);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+            doc.text(`Siklus: ${fmtTglPanjang(range.start)} s/d ${fmtTglPanjang(range.end)}`, 14, 23);
+            doc.setFontSize(9); doc.setTextColor(110);
+            doc.text(`Dicetak: ${fmtTglPanjang(new Date())}`, 14, 28);
+            doc.setTextColor(0);
+            return doc;
+        }
+
+        function catatanPdf(doc, teks) {
+            const h = doc.internal.pageSize.getHeight();
+            const lines = doc.splitTextToSize(teks, 182);
+            let y = doc.lastAutoTable.finalY + 6;
+            if (y + lines.length * 4 > h - 16) { doc.addPage(); y = 16; }
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(100);
+            doc.text(lines, 14, y);
+            doc.setTextColor(0);
+        }
+
+        function akhiriPdf(doc, namaFile) {
+            const n = doc.getNumberOfPages();
+            const w = doc.internal.pageSize.getWidth();
+            const h = doc.internal.pageSize.getHeight();
+            for (let i = 1; i <= n; i++) {
+                doc.setPage(i);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120);
+                doc.text('My Cashflow', 14, h - 8);
+                doc.text(`Halaman ${i} / ${n}`, w - 14, h - 8, { align: 'right' });
+            }
+            doc.save(namaFile);
+        }
+
+        function jalankanPdf(fn) {
+            try { fn(); } catch (err) { alert('Gagal membuat PDF: ' + (err && err.message ? err.message : err)); }
+        }
+
+        function unduhPdfDailyCost() {
+            const siklus = (dcFilterMonth && dcFilterMonth.value) || getCurrentCycleMonth(today);
+            const range = getCycleRange(siklus);
+
+            const items = [];
+            dcData.forEach(dc => { const d = dalamRentang(dc.date, range); if (d) items.push({ dc: dc, d: d }); });
+            if (!items.length) { alert('Tidak ada data Daily Cost pada siklus ini.'); return; }
+            items.sort((a, b) => (a.d - b.d) || ((a.dc.id || 0) - (b.dc.id || 0)));
+
+            const spent = {};
+            Object.keys(fixedBudgets).forEach(k => { spent[k] = 0; });
+            let totalSemua = 0, makan = 0, lainnya = 0;
+            items.forEach(it => {
+                const amt = parseFloat(it.dc.amount) || 0;
+                const cat = it.dc.category || 'Makan';
+                totalSemua += amt;
+                if (cat === 'Makan') makan += amt;
+                else if (fixedBudgets[cat] !== undefined) spent[cat] += amt;
+                else lainnya += amt;
+            });
+
+            const doc = mulaiPdf('Riwayat Daily Cost', range);
+            if (!doc) return;
+
+            // Ringkasan per kategori
+            const ringkasan = [['Makan', rpPdf(makan), rpPdf(periodFoodBudget), rpPdf(periodFoodBudget - makan)]];
+            let totBudget = Number(periodFoodBudget) || 0, totTerpakai = makan;
+            Object.keys(fixedBudgets).forEach(k => {
+                const b = Number(fixedBudgets[k]) || 0;
+                ringkasan.push([teksPdf(k), rpPdf(spent[k]), rpPdf(b), rpPdf(b - spent[k])]);
+                totBudget += b; totTerpakai += spent[k];
+            });
+            if (lainnya > 0) { ringkasan.push(['Pos lain (sudah dihapus)', rpPdf(lainnya), '-', '-']); totTerpakai += lainnya; }
+
+            doc.autoTable({
+                startY: 33,
+                head: [['Kategori', 'Terpakai', 'Budget', 'Sisa']],
+                body: ringkasan,
+                foot: [['Total', rpPdf(totTerpakai), rpPdf(totBudget), rpPdf(totBudget - totTerpakai)]],
+                theme: 'grid',
+                styles: { fontSize: 9, cellPadding: 2 },
+                headStyles: { fillColor: [33, 37, 41], textColor: 255 },
+                footStyles: { fillColor: [233, 236, 239], textColor: 0, fontStyle: 'bold' },
+                columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
+                margin: { left: 14, right: 14, bottom: 16 }
+            });
+
+            // Rincian transaksi
+            const pageH = doc.internal.pageSize.getHeight();
+            let y = doc.lastAutoTable.finalY + 10;
+            if (y > pageH - 40) { doc.addPage(); y = 16; }
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+            doc.text('Rincian Pengeluaran', 14, y);
+
+            const body = items.map(it => {
+                const amt = parseFloat(it.dc.amount) || 0;
+                const cat = it.dc.category || 'Makan';
+                let status = '-';
+                if (cat === 'Makan') {
+                    const selisih = dailyFoodTarget - amt;
+                    status = selisih > 0 ? '+ ' + rpPdf(selisih) : (selisih < 0 ? '- ' + rpPdf(Math.abs(selisih)) : 'Pas');
+                }
+                return [fmtTgl(it.d), teksPdf(cat), teksPdf(it.dc.desc) || '-', rpPdf(amt), status];
+            });
+
+            doc.autoTable({
+                startY: y + 3,
+                head: [['Tanggal', 'Kategori', 'Keterangan', 'Biaya', 'Status']],
+                body: body,
+                foot: [['', '', 'Total Pengeluaran Siklus', rpPdf(totalSemua), '']],
+                theme: 'grid',
+                styles: { fontSize: 9, cellPadding: 2 },
+                headStyles: { fillColor: [33, 37, 41], textColor: 255 },
+                footStyles: { fillColor: [233, 236, 239], textColor: 0, fontStyle: 'bold' },
+                columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' } },
+                margin: { left: 14, right: 14, bottom: 16 }
+            });
+
+            catatanPdf(doc, `Status kategori Makan = selisih terhadap target harian ${rpPdf(dailyFoodTarget)} (+ hemat, - melebihi target). Budget mengikuti pengaturan saat ini.`);
+            akhiriPdf(doc, `DailyCost_Siklus_${fmtTglIso(range.start)}_sd_${fmtTglIso(range.end)}.pdf`);
+        }
+
+        function unduhPdfOvertime() {
+            // Siklus Overtime = bulan kalender; mengikuti filter bulan di halaman Overtime
+            const bulan = (otFilterMonth && otFilterMonth.value) || currentMonthStr;
+            const range = getMonthRange(bulan);
+
+            const items = [];
+            otData.forEach(ot => { const d = dalamRentang(ot.date, range); if (d) items.push({ ot: ot, d: d }); });
+            if (!items.length) { alert('Tidak ada data Overtime pada siklus ini.'); return; }
+            items.sort((a, b) => (a.d - b.d) || ((a.ot.id || 0) - (b.ot.id || 0)));
+
+            let totalJam = 0, totalUpah = 0, adaEstimasi = false;
+            const body = items.map(it => {
+                const jam = parseFloat(it.ot.hours) || 0;
+                const estimasi = TABEL_UPAH_LEMBUR[jam] === undefined;
+                const upah = hitungUpahLembur(jam, it.ot.date);
+                if (estimasi) adaEstimasi = true;
+                totalJam += jam; totalUpah += upah;
+                return [fmtTgl(it.d), NAMA_HARI[it.d.getDay()], teksPdf(it.ot.desc) || '-', String(jam).replace('.', ','), rpPdf(upah) + (estimasi ? ' *' : '')];
+            });
+            totalJam = Math.round(totalJam * 100) / 100;
+            const totalJamTxt = String(totalJam).replace('.', ',');
+
+            const doc = mulaiPdf('Riwayat Overtime', range);
+            if (!doc) return;
+
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+            doc.text(`Total ${totalJamTxt} jam  |  ${items.length} hari lembur  |  Estimasi upah ${rpPdf(totalUpah)}`, 14, 36);
+
+            doc.autoTable({
+                startY: 41,
+                head: [['Tanggal', 'Hari', 'Keterangan', 'Jam', 'Estimasi Upah']],
+                body: body,
+                foot: [['', '', 'Total', totalJamTxt, rpPdf(totalUpah)]],
+                theme: 'grid',
+                styles: { fontSize: 9, cellPadding: 2 },
+                headStyles: { fillColor: [33, 37, 41], textColor: 255 },
+                footStyles: { fillColor: [233, 236, 239], textColor: 0, fontStyle: 'bold' },
+                columnStyles: { 3: { halign: 'center' }, 4: { halign: 'right' } },
+                margin: { left: 14, right: 14, bottom: 16 }
+            });
+
+            let catatan = 'Estimasi upah mengikuti tabel acuan lembur di aplikasi.';
+            if (adaEstimasi) catatan += ' * = jam tidak ada di tabel acuan, dihitung dengan estimasi rumus.';
+            catatanPdf(doc, catatan);
+            akhiriPdf(doc, `Overtime_Siklus_${fmtTglIso(range.start)}_sd_${fmtTglIso(range.end)}.pdf`);
+        }
+
+        const btnPdfDc = document.getElementById('btn-pdf-dc');
+        if (btnPdfDc) btnPdfDc.addEventListener('click', () => jalankanPdf(unduhPdfDailyCost));
+        const btnPdfOt = document.getElementById('btn-pdf-ot');
+        if (btnPdfOt) btnPdfOt.addEventListener('click', () => jalankanPdf(unduhPdfOvertime));
+
+        function undoDelete(msg, kind, snap) {
+            if (!snap) return;
+            showToast(msg, { label: 'Urungkan', fn: () => {
+                const arr = kind === 'tx' ? transactions : (kind === 'ot' ? otData : dcData);
+                if (!arr.some(x => x.id === snap.id)) arr.push(snap);
+                undeleteIds(kind, arr); persistLocalData(); syncDataToCloud(); renderAll();
+            } });
+        }
+        function updatePaydayBanner() {
+            const el = document.getElementById('payday-banner'); if (!el) return;
+            const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+            const t0 = new Date(y, m, now.getDate());
+            let gaji = new Date(y, m, 15); if (t0 > gaji) gaji = new Date(y, m + 1, 15);
+            const sisa = Math.round((gaji - t0) / 86400000);
+            const rg = getCycleRange(getCurrentCycleMonth(now));
+            const st = new Date(rg.start.getFullYear(), rg.start.getMonth(), rg.start.getDate());
+            const total = Math.round((new Date(rg.end.getFullYear(), rg.end.getMonth(), rg.end.getDate()) - st) / 86400000) + 1;
+            const lewat = Math.round((t0 - st) / 86400000) + 1;
+            let makan = 0;
+            dcData.forEach(dc => { if ((dc.category || 'Makan') === 'Makan' && dalamRentang(dc.date, rg)) makan += parseFloat(dc.amount) || 0; });
+            let teks = sisa === 0 ? 'Hari ini gajian!' : `${sisa} hari lagi gajian (tgl 15).`;
+            if (lewat > 0 && makan > 0 && periodFoodBudget > 0) {
+                const rata = makan / lewat, habis = Math.floor(periodFoodBudget / rata);
+                if (habis < total) { const d = new Date(st); d.setDate(d.getDate() + habis); teks += ` Dengan laju makan sekarang (${rpPdf(rata)}/hari), budget makan habis sekitar ${fmtTglPanjang(d)}.`; }
+                else teks += ' Laju makan masih aman sampai akhir siklus.';
+            }
+            el.textContent = teks;
+        }
+        { const _ra = renderApp; renderApp = function () { _ra(); updatePaydayBanner(); }; }
 
         renderApp(); 
         renderOvertime(); 
@@ -1839,6 +2354,53 @@
         isInitialLoad = false;
 
     } catch (error) { alert('Terjadi kesalahan sistem: ' + error.message); }
+</script>
+
+<script>
+function showToast(msg, action) {
+    let box = document.getElementById('toast-box');
+    if (!box) { box = document.createElement('div'); box.id = 'toast-box'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+    const t = document.createElement('div'); t.className = 'app-toast';
+    const sp = document.createElement('span'); sp.textContent = String(msg); t.appendChild(sp);
+    const close = () => t.remove();
+    if (action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.onclick = () => { action.fn(); close(); }; t.appendChild(b); }
+    box.appendChild(t); setTimeout(close, action ? 7000 : 4500);
+}
+window.alert = function (m) { showToast(m); };
+document.addEventListener('DOMContentLoaded', function () {
+    const navs = Array.from(document.querySelectorAll('.nav-btn[data-target]'));
+    const bar = document.createElement('nav'); bar.className = 'bottom-nav d-md-none'; bar.setAttribute('aria-label', 'Menu utama');
+    const icons = ['bi-speedometer2', 'bi-clock-history', 'bi-wallet2', 'bi-gear'], names = ['Dashboard', 'Overtime', 'Daily Cost', 'Pengaturan'];
+    navs.slice(0, 4).forEach(function (n, i) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.go = n.dataset.target;
+        b.innerHTML = '<i class="bi ' + icons[i] + '"></i><span>' + names[i] + '</span>';
+        b.onclick = function () { n.click(); }; bar.appendChild(b);
+        n.setAttribute('role', 'button'); n.setAttribute('tabindex', '0');
+        n.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); n.click(); } });
+    });
+    document.body.appendChild(bar);
+    const sync = function () { bar.querySelectorAll('button').forEach(function (b) { const t = document.querySelector('.nav-btn[data-target="' + b.dataset.go + '"]'); b.classList.toggle('active', !!(t && t.classList.contains('active'))); }); };
+    document.addEventListener('click', function (e) { if (e.target.closest('.nav-btn')) setTimeout(sync, 0); }); sync();
+    const fab = document.createElement('button'); fab.id = 'fab-add'; fab.type = 'button'; fab.className = 'btn btn-primary';
+    fab.setAttribute('aria-label', 'Catat pengeluaran harian'); fab.title = 'Catat pengeluaran harian'; fab.innerHTML = '<i class="bi bi-plus-lg fs-4"></i>';
+    fab.onclick = function () { const n = document.querySelector('.nav-btn[data-target="view-dailycost"]'); if (n) n.click(); setTimeout(function () { const a = document.getElementById('dc-amount'); if (a) { a.scrollIntoView({ block: 'center' }); a.focus(); } }, 120); };
+    document.body.appendChild(fab);
+    ['tx-amount', 'dc-amount'].forEach(function (id) {
+        const inp = document.getElementById(id); if (!inp) return;
+        const hint = document.createElement('div'); hint.className = 'form-text fw-bold text-primary'; hint.setAttribute('aria-live', 'polite');
+        inp.insertAdjacentElement('afterend', hint);
+        const upd = function () { const v = parseFloat(inp.value); hint.textContent = v > 0 ? 'Rp ' + Math.round(v).toLocaleString('id-ID') : ''; };
+        inp.addEventListener('input', upd); inp.form && inp.form.addEventListener('reset', function () { setTimeout(upd, 0); }); setInterval(upd, 600);
+    });
+    const cat = document.getElementById('dc-category');
+    if (cat) {
+        let last = localStorage.getItem('last_dc_cat') || '';
+        cat.addEventListener('change', function () { last = cat.value; try { localStorage.setItem('last_dc_cat', last); } catch (e) {} });
+        new MutationObserver(function () { if (last && cat.value !== last && Array.from(cat.options).some(function (o) { return o.value === last; })) cat.value = last; }).observe(cat, { childList: true });
+    }
+    const label = function () { document.querySelectorAll('button[title]:not([aria-label]),a[title]:not([aria-label])').forEach(function (b) { if (!b.textContent.trim()) b.setAttribute('aria-label', b.title); }); };
+    label(); new MutationObserver(label).observe(document.body, { childList: true, subtree: true });
+});
 </script>
 </body>
 </html>

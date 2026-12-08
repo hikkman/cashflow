@@ -1167,7 +1167,7 @@
                     
                     const delButtonHTML = t.isDC 
                         ? `<button class="btn btn-sm btn-outline-secondary border-0" title="Hapus dari Tab Daily Cost" disabled><i class="bi bi-lock-fill"></i></button>`
-                        : `<button class="btn btn-sm btn-outline-danger del-btn border-0" data-id="${t.id}" title="Hapus"><i class="bi bi-trash3"></i></button>`;
+                        : `<button class="btn btn-sm btn-outline-primary edit-btn border-0" data-kind="tx" data-id="${t.id}" title="Edit"><i class="bi bi-pencil-square"></i></button><button class="btn btn-sm btn-outline-danger del-btn border-0" data-id="${t.id}" title="Hapus"><i class="bi bi-trash3"></i></button>`;
 
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
@@ -1291,6 +1291,7 @@
                     <td class="align-middle text-center fw-bold text-warning">${ot.hours}</td>
                     <td class="align-middle text-end fw-bold text-success">${formatRp(upah)}</td>
                     <td class="text-center align-middle">
+                        <button class="btn btn-sm btn-outline-primary edit-btn border-0" data-kind="ot" data-id="${ot.id}" title="Edit"><i class="bi bi-pencil-square"></i></button>
                         <button class="btn btn-sm btn-outline-danger del-ot-btn border-0" data-id="${ot.id}" title="Hapus"><i class="bi bi-trash3"></i></button>
                     </td>
                 `;
@@ -1431,6 +1432,7 @@
                     <td class="align-middle fw-bold text-danger">${formatRp(dc.amount)}</td>
                     <td class="align-middle text-center">${statusBadge}</td>
                     <td class="text-center align-middle">
+                        <button class="btn btn-sm btn-outline-primary edit-btn border-0" data-kind="dc" data-id="${dc.id}" title="Edit"><i class="bi bi-pencil-square"></i></button>
                         <button class="btn btn-sm btn-outline-danger del-dc-btn border-0" data-id="${dc.id}" title="Hapus"><i class="bi bi-trash3"></i></button>
                     </td>
                 `;
@@ -2337,6 +2339,68 @@
             el.textContent = teks;
         }
         { const _ra = renderApp; renderApp = function () { _ra(); updatePaydayBanner(); }; }
+
+        // ===================== EDIT DATA (transaksi, overtime, daily cost) =====================
+        const editModalEl = document.createElement('div');
+        editModalEl.className = 'modal fade'; editModalEl.tabIndex = -1;
+        editModalEl.innerHTML = '<div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="edit-form"><div class="modal-header"><h5 class="modal-title" id="edit-title">Edit</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body vstack gap-3" id="edit-body"></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Simpan Perubahan</button></div></form></div>';
+        document.body.appendChild(editModalEl);
+        let editCtx = null;
+        const editList = (kind) => kind === 'tx' ? transactions : (kind === 'ot' ? otData : dcData);
+        const escH = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+        function openEdit(kind, id) {
+            const it = editList(kind).find(x => x.id === id);
+            if (!it) return;
+            editCtx = { kind: kind, id: id };
+            const raw = String(it.date || '');
+            const dateVal = (kind === 'tx' || /^\d{4}-\d{2}-\d{2}$/.test(raw)) ? raw.slice(0, 10) : (isNaN(new Date(raw).getTime()) ? '' : fmtTglIso(new Date(raw)));
+            const f = (label, inner) => `<div><label class="form-label small fw-bold mb-1">${label}</label>${inner}</div>`;
+            let html = f('Tanggal', `<input type="date" id="edit-date" class="form-control" value="${escH(dateVal)}" required>`);
+            if (kind !== 'ot') {
+                const src = document.getElementById(kind === 'tx' ? 'tx-category' : 'dc-category');
+                const opts = Array.from(src ? src.options : []).map(o => o.value);
+                if (it.category && !opts.includes(it.category)) opts.push(it.category);
+                html += f('Kategori', `<select id="edit-category" class="form-select">${opts.map(o => `<option value="${escH(o)}"${o === it.category ? ' selected' : ''}>${escH(o)}</option>`).join('')}</select>`);
+                html += f('Nominal (Rp)', `<input type="number" id="edit-amount" class="form-control" min="1" value="${escH(it.amount)}" required>`);
+            } else {
+                html += f('Jam Lembur', `<input type="number" id="edit-hours" class="form-control" min="0.5" max="24" step="0.5" value="${escH(it.hours)}" required>`);
+            }
+            html += f('Keterangan', `<input type="text" id="edit-desc" class="form-control" value="${escH(it.desc)}">`);
+            document.getElementById('edit-body').innerHTML = html;
+            document.getElementById('edit-title').textContent = kind === 'tx' ? 'Edit Transaksi' : (kind === 'ot' ? 'Edit Overtime' : 'Edit Pengeluaran Harian');
+            bootstrap.Modal.getOrCreateInstance(editModalEl).show();
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!editCtx) return;
+            const it = editList(editCtx.kind).find(x => x.id === editCtx.id);
+            if (!it) return;
+            const g = (n) => document.getElementById('edit-' + n);
+            const nd = g('date').value;
+            if (!nd) { alert('Tanggal wajib diisi.'); return; }
+            if (editCtx.kind === 'ot') {
+                const h = parseFloat(g('hours').value);
+                if (!(h > 0 && h <= 24)) { alert('Jam lembur tidak valid (0,5 - 24).'); return; }
+                if (TABEL_UPAH_LEMBUR[h] === undefined && !confirm(`Jam ${h} tidak ada di tabel acuan; upah dihitung estimasi ${formatRp(hitungUpahLembur(h, nd))}. Lanjutkan?`)) return;
+                it.hours = h; it.date = nd;
+            } else {
+                const a = parseFloat(g('amount').value);
+                if (!(a > 0)) { alert('Nominal tidak valid.'); return; }
+                it.amount = a; it.category = g('category').value;
+                it.date = (editCtx.kind === 'tx' && String(it.date).includes('T')) ? nd + String(it.date).slice(10) : nd;
+            }
+            it.desc = g('desc').value.trim();
+            editCtx = null;
+            bootstrap.Modal.getOrCreateInstance(editModalEl).hide();
+            persistLocalData(); syncDataToCloud(); renderAll();
+            alert('Perubahan disimpan.');
+        });
+        document.addEventListener('click', function (e) {
+            const b = e.target.closest('.edit-btn');
+            if (b) openEdit(b.dataset.kind, parseInt(b.dataset.id));
+        });
 
         renderApp(); 
         renderOvertime(); 
